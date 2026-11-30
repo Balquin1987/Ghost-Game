@@ -1,0 +1,10 @@
+services:
+  hearthbound:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - ./game-saves:/var/www/html/game-saves
+    restart: unless-stopped
