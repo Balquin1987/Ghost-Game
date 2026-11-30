@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hearthbound: Spirit Keepers</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --ink: #f5f0e6;
+            --muted: #b9b5c9;
+            --panel: rgba(27, 27, 48, .94);
+            --line: rgba(255,255,255,.13);
+            --gold: #ffd782;
+            --mint: #94f0ce;
+            --purple: #bda3ff;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; color: var(--ink); font-family: Inter, ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(ellipse at top, #403365 0, #201d39 42%, #111523 100%); }
+        button { font: inherit; }
+        .shell { width: min(1160px, 100%); margin: auto; padding: 28px 22px 42px; }
+        header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+        .brand { display: flex; align-items: center; gap: 13px; }
+        .brand-mark { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #ffffff30; border-radius: 16px; background: #ffffff10; }
+        .brand-mark::before { width: 9px; height: 19px; border-radius: 50% 50% 35% 35%; background: linear-gradient(#fff2b8, #ffb64a); box-shadow: 0 0 13px #ffd782; content: ""; }
+        .brand-mark::after { position: absolute; bottom: 9px; width: 20px; height: 12px; border: 2px solid #d8c7a1; border-top: 0; border-radius: 0 0 7px 7px; content: ""; }
+        h1 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.8rem); letter-spacing: -.04em; }
+        .subtitle { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
+        .chapter { color: var(--gold); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; align-items: start; }
+        .panel { border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: 0 18px 50px #08091650; overflow: hidden; }
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+        .panel-heading h2 { margin: 0; font-size: 1rem; }
+        .badge { border: 1px solid #ffffff22; border-radius: 999px; padding: 5px 9px; color: var(--mint); font-size: .72rem; font-weight: 700; }
+        .scene-wrap { padding: 18px; }
+        .scene { position: relative; width: 100%; aspect-ratio: 1.62; min-height: 300px; overflow: hidden; border: 3px solid #6c536c; border-radius: 12px; background-color: #866d66; background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px); background-size: 10% 14.28%; }
+        .room-label { display: none; position: absolute; z-index: 2; top: 9px; left: 12px; color: #fff9; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-shadow: 0 1px 3px #000; }
+        .rug { position: absolute; left: 31%; top: 31%; width: 39%; height: 39%; border: 3px solid #d5a56a; border-radius: 14px; background: #a86167; box-shadow: inset 0 0 0 5px #ffffff16; }
+        .object { position: absolute; z-index: 2; display: grid; place-items: center; border: 2px solid #ffffff38; border-radius: 9px; box-shadow: 0 5px 10px #0004; cursor: default; }
+        .object::after { content: none; }
+        .door::after { left: auto; right: 100%; bottom: 50%; transform: translateY(50%); }
+        .bed { top: 8%; left: 8%; width: 18%; height: 25%; background: linear-gradient(90deg, #536d89 0 20%, #d9c6b6 21% 31%, #536d89 32%); }
+        .bed::before { position: absolute; top: 8%; right: 8%; left: 8%; height: 32%; border-radius: 8px; background: #e9dfd2; box-shadow: inset 0 -4px #c5b4a8; content: ""; }
+        .shelf { top: 8%; right: 8%; width: 22%; height: 16%; border-radius: 5px; background: repeating-linear-gradient(90deg, #b98b5c 0 12%, #754c3f 12% 17%, #d1a06d 17% 27%); }
+        .shelf::after { position: absolute; right: 0; bottom: 18%; left: 0; height: 3px; background: #d9b37b; box-shadow: 0 -20px #d9b37b; content: ""; }
+        .fireplace { bottom: 7%; left: 7%; width: 21%; height: 18%; background: #69463d; }
+        .fireplace::before { position: absolute; inset: 18% 22% 12%; border: 5px solid #b78b69; border-radius: 35% 35% 5px 5px; background: radial-gradient(ellipse at 50% 90%, #ffe19a 0 12%, #f07842 25%, #251d2d 68%); content: ""; }
+        .plant { bottom: 8%; right: 8%; width: 13%; height: 18%; border: 0; background: linear-gradient(90deg, transparent 42%, #71513c 43% 57%, transparent 58%); }
+        .plant::before { position: absolute; bottom: 0; width: 75%; height: 35%; border: 2px solid #c69568; border-radius: 4px 4px 12px 12px; background: #a76e51; content: ""; }
+        .plant::after { position: absolute; top: 0; width: 95%; height: 75%; border-radius: 50%; background: radial-gradient(ellipse at 35% 60%, #a8d07a 0 16%, transparent 18%), radial-gradient(ellipse at 70% 38%, #72b76f 0 20%, transparent 22%), radial-gradient(ellipse at 45% 20%, #b4d989 0 18%, transparent 20%); content: ""; }
+        .window { top: 0; left: 43%; width: 17%; height: 7%; border: 0; border-radius: 0 0 8px 8px; background: #94d4e7; }
+        .door { right: 0; top: 40%; width: 6%; height: 23%; border: 2px solid #d8b36e; border-right: 0; border-radius: 8px 0 0 8px; background: #704a3a; }
+        .actor { position: absolute; z-index: 4; display: grid; place-items: center; width: 8%; height: 12%; min-width: 34px; min-height: 36px; transform: translate(-50%, -50%); transition: left .14s, top .14s; border-radius: 40%; filter: drop-shadow(0 3px 2px #0008); }
+        .actor.walking .person-art { animation: person-walk .22s ease-in-out infinite alternate; }
+        .actor.walking .person-arm.left { animation: trainer-arm-swing .22s ease-in-out infinite alternate; }
+        .actor.walking .person-arm.right { animation: trainer-arm-swing .22s ease-in-out infinite alternate-reverse; }
+        .actor.walking .person-leg.left { animation: trainer-leg-step .22s ease-in-out infinite alternate; }
+        .actor.walking .person-leg.right { animation: trainer-leg-step .22s ease-in-out infinite alternate-reverse; }
+        .wild-ghost.encounter { animation: ghost-intro .8s ease-in-out 2 alternate; filter: drop-shadow(0 0 18px #d8c4ff); }
+        @keyframes person-walk { to { transform: translateY(-2px); } }
+        @keyframes ghost-intro { to { transform: translate(-50%, -58%) scale(1.18); } }
+        .player { z-index: 5; }
+        .wild-ghost { z-index: 3; background: transparent; color: inherit; cursor: default; opacity: .86; transition: left .1s linear, top .1s linear, opacity .2s; animation: ghost-float 1.8s ease-in-out infinite alternate; }
+        .wild-ghost:hover { opacity: 1; filter: drop-shadow(0 0 10px #d8c4ff); }
+        @keyframes ghost-float { from { margin-top: -3px; } to { margin-top: 4px; } }
+        .companion { opacity: .88; }
+        .scene .actor.companion { margin: 0; }
+        .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 0 19px 17px; color: var(--muted); font-size: .82rem; }
+        kbd { padding: 3px 6px; border: 1px solid #ffffff2c; border-radius: 5px; background: #ffffff0b; color: var(--ink); font: inherit; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 19px 19px; }
+        .btn { padding: 10px 13px; border: 1px solid #ffffff2a; border-radius: 10px; background: #ffffff0d; color: var(--ink); cursor: pointer; font-weight: 750; transition: transform .15s, background .15s; }
+        .btn:hover { transform: translateY(-1px); background: #ffffff19; }
+        .btn.primary { border-color: transparent; background: linear-gradient(120deg, #bb91ff, #8c76e9); color: #17142b; }
+        .btn:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+        .side { display: grid; gap: 18px; }
+        .spirit-card { padding: 20px; }
+        .spirit-top { display: flex; gap: 13px; align-items: center; }
+        .spirit-avatar { display: grid; place-items: center; flex: 0 0 58px; height: 58px; border-radius: 18px; background: linear-gradient(145deg, #a98bff55, #79efd055); font-size: 35px; }
+        .spirit-card h2 { margin: 0; font-size: 1.05rem; }
+        .spirit-type { margin-top: 4px; color: var(--muted); font-size: .8rem; }
+        .stat { margin-top: 18px; }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--muted); font-size: .78rem; }
+        .meter { height: 8px; overflow: hidden; border-radius: 10px; background: #ffffff12; }
+        .meter span { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #80e1bd, #c2f3c8); transition: width .2s; }
+        .meter.hp span { background: linear-gradient(90deg, #ff7b91, #ffc080); }
+        .world-note { padding: 14px 18px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+        .world-note strong { color: var(--ink); }
+        .overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: #10101bcc; backdrop-filter: blur(9px); }
+        .modal { width: min(740px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 25px; border: 1px solid #ffffff24; border-radius: 22px; background: #24223a; box-shadow: 0 25px 90px #0009; }
+        .modal h2 { margin: 0 0 7px; font-size: 1.55rem; }
+        .modal > p { margin: 0 0 20px; color: var(--muted); line-height: 1.5; }
+        .starter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .starter { min-height: 190px; padding: 17px; border: 1px solid #ffffff24; border-radius: 16px; background: #ffffff08; color: var(--ink); text-align: left; cursor: pointer; }
+        .starter:hover { border-color: var(--mint); background: #ffffff12; }
+        .starter .emoji { display: block; margin-bottom: 11px; font-size: 40px; }
+        .sprite-art { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .starter .sprite-art { width: 64px; height: 64px; }
+        .spirit-avatar .sprite-art { width: 80%; height: 80%; }
+        .character-art { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+        .character-slot .character-art { width: 64px; height: 64px; }
+        .spirit-avatar .character-art { width: 80%; height: 80%; }
+        .spirit-character { --spirit-color: #d9d1ff; --spirit-shadow: #9581d7; }
+        .spirit-character.kindling { --spirit-color: #e4d7ff; --spirit-shadow: #a78be8; }
+        .spirit-character.ember { --spirit-color: #ffb879; --spirit-shadow: #e36b47; }
+        .spirit-character.tide { --spirit-color: #9beaff; --spirit-shadow: #4baaca; }
+        .spirit-character.moss { --spirit-color: #a7e58c; --spirit-shadow: #5e9a50; }
+        .spirit-character.bat { --spirit-color: #b8a2ee; --spirit-shadow: #675293; }
+        .spirit-body { position: absolute; z-index: 2; left: 18%; top: 18%; width: 64%; height: 69%; border: 2px solid #ffffffaa; border-radius: 48% 48% 42% 42%; background: radial-gradient(ellipse at 35% 25%, color-mix(in srgb, var(--spirit-color) 65%, white) 0, var(--spirit-color) 42%, color-mix(in srgb, var(--spirit-shadow) 65%, var(--spirit-color)) 100%); box-shadow: 0 3px 9px #0004, 0 0 8px color-mix(in srgb, var(--spirit-color) 55%, transparent); animation: spirit-hover 1.8s ease-in-out infinite alternate; }
+                 .spirit-body::after { content: none; }
+        .spirit-eye { position: absolute; z-index: 3; top: 43%; width: 8%; height: 13%; border-radius: 50%; background: #302642; animation: blink 4s infinite; }
+        .spirit-eye.left { left: 38%; } .spirit-eye.right { right: 38%; }
+        .spirit-mouth { position: absolute; z-index: 3; top: 59%; left: 47%; width: 7%; height: 5%; border-bottom: 2px solid #453650; border-radius: 50%; }
+        .spirit-character { transition: filter .12s; }
+        .spirit-character .spirit-eye, .spirit-character .spirit-mouth { transition: all .12s ease; }
+        .spirit-character.angry .spirit-eye { top: 42%; height: 10%; border-radius: 2px; }
+        .spirit-character.angry .spirit-eye.left { transform: rotate(18deg); }
+        .spirit-character.angry .spirit-eye.right { transform: rotate(-18deg); }
+        .spirit-character.angry .spirit-mouth { top: 62%; border: 0; border-top: 2px solid #453650; border-radius: 50%; }
+        .spirit-character.eyes-closed .spirit-eye { top: 47%; height: 2px; border-radius: 2px; transform: none; }
+        .spirit-character.eyes-closed .spirit-mouth { border-bottom-width: 3px; }
+        .spirit-character.hurt .spirit-eye { top: 43%; width: 10%; height: 10%; border-radius: 0; background: transparent; }
+        .spirit-character.hurt .spirit-eye::before, .spirit-character.hurt .spirit-eye::after { position: absolute; top: 45%; left: 0; width: 100%; height: 2px; border-radius: 2px; background: #302642; content: ""; }
+        .spirit-character.hurt .spirit-eye::before { transform: rotate(45deg); }
+        .spirit-character.hurt .spirit-eye::after { transform: rotate(-45deg); }
+        .spirit-character.hurt .spirit-mouth { top: 60%; left: 44%; width: 13%; height: 12%; border: 2px solid #453650; border-radius: 50%; }
+        .spirit-character.worried .spirit-eye { top: 40%; height: 15%; transform: scaleY(1.25); }
+        .spirit-character.worried .spirit-mouth { top: 62%; left: 45%; width: 11%; height: 10%; border: 2px solid #453650; border-bottom: 0; border-radius: 50% 50% 0 0; }
+        .spirit-character.sad .spirit-eye { top: 47%; height: 9%; }
+        .spirit-character.sad .spirit-mouth { top: 62%; left: 43%; width: 15%; height: 10%; border: 0; border-top: 2px solid #453650; border-radius: 50% 50% 0 0; }
+        .spirit-character.hurt { animation: spirit-ouch .32s ease-in-out 2; }
+        @keyframes spirit-ouch { 25% { transform: translateX(-3px) rotate(-5deg); filter: brightness(1.5); } 75% { transform: translateX(3px) rotate(5deg); } }
+        .bat-wing { position: absolute; z-index: 1; top: 34%; width: 42%; height: 36%; background: var(--spirit-shadow); border: 2px solid #ffffff99; animation: wing-flap .38s ease-in-out infinite alternate; }
+        .bat-wing.left { left: -3%; clip-path: polygon(100% 15%, 74% 47%, 42% 10%, 42% 58%, 4% 37%, 22% 100%, 100% 100%); transform-origin: right center; }
+        .bat-wing.right { right: -3%; clip-path: polygon(0 15%, 26% 47%, 58% 10%, 58% 58%, 96% 37%, 78% 100%, 0 100%); transform-origin: left center; animation-delay: .08s; }
+        .person-art { width: 100%; height: 100%; animation: person-idle 1.8s ease-in-out infinite alternate; }
+        .person-art .person-body { z-index: 3; }
+        /* A readable side-on trainer with a different pose for each battle action. */
+        #battle-player .person-art { animation: none; }
+        #battle-player .person-head { top: 7%; left: 38%; width: 38%; height: 31%; border-radius: 48% 44% 42% 46%; }
+        #battle-player .person-head::before { top: -9%; left: -5%; width: 108%; height: 38%; border-radius: 55% 55% 22% 18%; }
+        #battle-player .person-eye.right { display: none; }
+        #battle-player .person-body { top: 38%; left: 34%; width: 43%; height: 38%; border-radius: 25% 30% 12% 12%; }
+        #battle-player .person-body::after { left: 58%; width: 8%; }
+        #battle-player .person-arm { top: 38%; width: 20%; height: 34%; transform-origin: 50% 8%; }
+         #battle-player .person-arm.left { left: 23%; transform: rotate(18deg); }
+         #battle-player .person-arm.right { right: 4%; transform: rotate(-22deg); }
+        #battle-player .person-leg { top: 70%; width: 23%; height: 23%; }
+        #battle-player .person-leg.left { left: 34%; }
+        #battle-player .person-leg.right { right: 17%; }
+        #battle-player.walking .person-arm.left { animation: trainer-arm-swing .24s ease-in-out infinite alternate; }
+        #battle-player.walking .person-arm.right { animation: trainer-arm-swing .24s ease-in-out infinite alternate-reverse; }
+        #battle-player.walking .person-leg.left { animation: trainer-leg-step .24s ease-in-out infinite alternate; }
+        #battle-player.walking .person-leg.right { animation: trainer-leg-step .24s ease-in-out infinite alternate-reverse; }
+        #battle-player.jumping .person-art { animation: trainer-jump .22s ease-in-out infinite alternate; }
+        #battle-player.jumping .person-arm { top: 30%; }
+        #battle-player.dashing .person-art { animation: trainer-backdash .48s cubic-bezier(.2,.75,.25,1) both; }
+        #battle-player.dashing .person-head { animation: trainer-dash-head .48s ease-out both; }
+        #battle-player.dashing .person-arm.left { animation: trainer-dash-arm .48s ease-out both; }
+        #battle-player.dashing .person-arm.right { animation: trainer-dash-arm .48s ease-out reverse both; }
+        #battle-player.dashing .person-leg.left { animation: trainer-dash-foot .48s ease-out both; }
+        #battle-player.dashing .person-leg.right { animation: trainer-dash-foot .48s ease-out reverse both; }
+        #battle-player.crouching .person-head { top: 23%; left: 41%; }
+        #battle-player.crouching .person-body { top: 48%; left: 31%; width: 48%; height: 28%; transform: rotate(-12deg); }
+        #battle-player.crouching .person-arm { top: 48%; }
+        #battle-player.commanding .person-arm.right { top: 42%; right: -1%; height: 15%; transform: rotate(-8deg); }
+        #battle-player.commanding .person-arm.right::after { position: absolute; top: 15%; right: -18%; width: 34%; height: 55%; border-radius: 50%; background: #f2c49e; content: ""; }
+        @keyframes trainer-arm-swing { to { transform: rotate(25deg); } }
+        @keyframes trainer-leg-step { to { transform: translateY(-3px) rotate(12deg); } }
+        @keyframes trainer-jump { to { transform: translateY(-3px) rotate(-4deg); } }
+        @keyframes trainer-backdash {
+            0% { transform: translateY(0) rotate(0); }
+            18% { transform: translate(-3%, -9%) rotate(-9deg); }
+            48% { transform: translate(-7%, -4%) rotate(-3deg); }
+            76% { transform: translate(-3%, 0) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0); }
+        }
+        @keyframes trainer-dash-head { 0%, 55% { transform: translateY(0); } 25% { transform: translateY(-8%); } 100% { transform: translateY(0); } }
+        @keyframes trainer-dash-arm { 0%, 100% { transform: rotate(12deg); } 25% { transform: rotate(-28deg); } 65% { transform: rotate(30deg); } }
+        @keyframes trainer-dash-foot {
+            0%, 100% { transform: translate(0, 0) rotate(0); }
+            22% { transform: translate(0, -6%) rotate(-12deg); }
+            48% { transform: translate(18%, -10%) rotate(24deg); }
+            72% { transform: translate(7%, 0) rotate(-8deg); }
+        }
+        .person-art .person-body { z-index: 3; }
+        
+        .person-art .person-head { z-index: 4; }
+        .person-art .person-head { z-index: 4; }
+        .person-head { position: absolute; top: 4%; left: 31%; width: 38%; height: 34%; border: 2px solid #70452f; border-radius: 46% 46% 44% 44%; background: #f2c49e; box-shadow: inset 0 -4px #d99c76; }
+        .person-head::before { position: absolute; top: -9%; left: -7%; width: 114%; height: 42%; border-radius: 55% 55% 25% 20%; background: #49342f; content: ""; }
+        .person-eye { position: absolute; top: 51%; width: 12%; height: 15%; border-radius: 50%; background: #30242a; animation: blink 4s infinite; }
+        .person-eye.left { left: 23%; } .person-eye.right { right: 23%; }
+        .person-body { position: absolute; top: 39%; left: 22%; width: 56%; height: 39%; border: 2px solid #40563c; border-radius: 28% 28% 14% 14%; background: linear-gradient(90deg, #456342, #91ad70 50%, #456342); box-shadow: inset 0 -5px #394b3c; }
+        .person-body::after { position: absolute; top: 13%; left: 47%; width: 6%; height: 70%; border-radius: 5px; background: #d6c497; content: ""; }
+        .person-arm { position: absolute; z-index: 4; top: 39%; width: 18%; height: 37%; border: 2px solid #70452f; border-radius: 11px 11px 12px 12px; background: linear-gradient(90deg, #d99c76, #f2c49e); transform-origin: 50% 8%; }
+         .person-arm.left { left: 13%; transform: rotate(12deg); } .person-arm.right { right: 13%; transform: rotate(-12deg); }
+        .person-leg { position: absolute; z-index: 2; top: 72%; width: 21%; height: 22%; border-radius: 4px 4px 7px 7px; background: linear-gradient(90deg, #3b3c58, #626585); }
+        .person-leg.left { left: 27%; } .person-leg.right { right: 27%; }
+        .person-leg::after { position: absolute; right: -8%; bottom: -5%; left: -8%; height: 24%; border-radius: 5px 5px 7px 7px; background: #302b32; content: ""; }
+        @keyframes blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.08); } }
+        @keyframes spirit-hover { to { transform: translateY(-4px) rotate(2deg); } }
+        @keyframes wing-flap { to { transform: scaleX(.72) rotate(8deg); } }
+        @keyframes person-idle { to { transform: translateY(-2px); } }
+        .tutorial { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 20px; }
+        .tutorial > div { padding: 12px; border: 1px solid #ffffff20; border-radius: 12px; background: #ffffff08; }
+        .tutorial strong { display: block; margin-bottom: 5px; color: var(--gold); }
+        .tutorial span { color: var(--muted); font-size: .84rem; line-height: 1.5; }
+        .starter strong { display: block; font-size: 1rem; }
+        .starter small { display: block; margin-top: 7px; color: var(--muted); line-height: 1.4; }
+        .room-view { position: relative; width: 100%; aspect-ratio: 1.62; min-height: 320px; max-height: 58vh; overflow: hidden; margin: 16px 0; border: 2px solid #75658c; border-radius: 15px; background: linear-gradient(#555478 0 48%, #886b67 48%); }
+        .room-window { position: absolute; top: 10%; left: 42%; width: 17%; height: 25%; border: 5px solid #d8c7a1; border-radius: 10px; background: linear-gradient(#20294e 0 55%, #b6d9df 56%); box-shadow: 0 0 22px #c7d7ff55; }
+        .room-bed { position: absolute; bottom: 10%; left: 8%; width: 33%; height: 35%; border: 4px solid #d7b889; border-radius: 12px 12px 5px 5px; background: linear-gradient(#e2c8ad 0 25%, #64799b 26%); box-shadow: inset 0 -8px #4e5f7c; }
+        .room-rug { position: absolute; right: 10%; bottom: 8%; width: 38%; height: 30%; border: 3px solid #dbad76; border-radius: 50%; background: #a86167; }
+        .room-lamp { position: absolute; right: 15%; top: 15%; width: 40px; height: 52px; }
+        .room-lamp::before { position: absolute; top: 0; left: 8px; width: 24px; height: 27px; border: 3px solid #d8c7a1; border-radius: 50% 50% 7px 7px; background: radial-gradient(circle at 50% 70%, #ffe8a1, #f3a857 58%, #48506f); box-shadow: 0 0 18px #ffd78288; content: ""; }
+        .room-lamp::after { position: absolute; bottom: 0; left: 17px; width: 6px; height: 28px; background: #d8c7a1; box-shadow: -7px 26px 0 3px #d8c7a1; content: ""; }
+        .room-actor { position: absolute; z-index: 2; bottom: 24%; font-size: clamp(32px, 7vw, 52px); filter: drop-shadow(0 4px 3px #0008); }
+        .room-player { left: 48%; }
+        .room-companion { left: 62%; bottom: 27%; animation: ghost-float 1.8s ease-in-out infinite alternate; }
+        .room-caption { position: absolute; top: 10px; left: 12px; color: #fff; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-shadow: 0 1px 3px #000; }
+        #game-toast, .room-toast { position: absolute; z-index: 6; right: 10px; bottom: 10px; left: 10px; padding: 8px 11px; border: 1px solid #ffffff2a; border-radius: 9px; background: #171627dc; color: var(--gold); font-size: .78rem; line-height: 1.35; text-align: center; pointer-events: none; }
+        .battle { width: min(1100px, 100%); padding: 20px; }
+        .battle-field { position: relative; height: clamp(300px, 53vh, 440px); overflow: hidden; margin: 17px 0 10px; border: 1px solid #ffffff20; border-radius: 14px; background: #38344e; }
+        .battle-world { position: absolute; inset: 0 auto 0 0; width: 300%; height: 100%; overflow: hidden; background: linear-gradient(#38344e 0 66%, #70624e 66%); transition: left .08s linear; }
+        .battle-world::after { position: absolute; right: 0; bottom: 31%; left: 0; height: 2px; background: #d2b88a66; content: ""; }
+        .battle-toast { position: absolute; z-index: 7; right: 12px; bottom: 12px; left: 12px; margin: 0; padding: 9px 12px; border: 1px solid #ffffff2a; border-radius: 10px; background: #171627dc; color: var(--gold); font-size: .82rem; line-height: 1.4; text-align: center; pointer-events: none; }
+        .enemy-direction { position: absolute; z-index: 8; top: 50%; display: none; transform: translateY(-50%); padding: 6px 9px; border: 1px solid #ffd782aa; border-radius: 999px; background: #171627e8; color: var(--gold); font-size: .8rem; font-weight: 800; pointer-events: none; }
+        .enemy-direction.visible { display: block; }
+        .enemy-direction.left { left: 8px; }
+        .enemy-direction.right { right: 8px; }
+        .battle-actor { position: absolute; z-index: 2; bottom: 34%; display: grid; place-items: center; width: 46px; height: 60px; font-size: 40px; filter: drop-shadow(0 4px 2px #0008); transition: left .1s linear, bottom .1s linear; }
+        .battle-player { left: 14%; transform: scaleX(-1); }
+        .battle-companion { left: 7%; bottom: 33%; width: 34px; height: 44px; font-size: 29px; opacity: .9; }
+                 .battle-companion.tackling { transition: transform .16s ease-in-out; }
+         .battle-companion.special-charging { z-index: 6; animation: special-charge 1s ease-in-out infinite alternate; }
+         .battle-companion.special-charging::after { position: absolute; inset: -12px; border: 2px solid #ffe39a; border-radius: 50%; box-shadow: 0 0 12px 5px #ffd782aa, inset 0 0 12px #bda3ff99; content: ""; animation: charge-ring .55s ease-in-out infinite alternate; }
+         @keyframes special-charge { to { transform: scale(1.28); filter: drop-shadow(0 0 18px #ffe39a); } }
+         @keyframes charge-ring { to { transform: scale(.72) rotate(22deg); opacity: .45; } }
+
+        .battle-enemy { left: 76%; right: auto; bottom: 48%; animation: none; }
+        .battle-enemy.defeated { pointer-events: none; animation: enemy-defeat 2s ease-in forwards; }
+        @keyframes enemy-defeat {
+            0%, 18% { opacity: 1; transform: translateY(0) scale(1); filter: drop-shadow(0 4px 2px #0008) grayscale(0); }
+            48% { opacity: .8; transform: translateY(-8px) scale(.96); filter: drop-shadow(0 4px 2px #0008) grayscale(.35); }
+            100% { opacity: 0; transform: translateY(-48px) scale(.72); filter: drop-shadow(0 4px 2px #0008) grayscale(1); }
+        }
+        @media (max-width: 520px) { .battle-actor { width: 38px; height: 50px; font-size: 34px; } .battle-companion { width: 29px; height: 38px; font-size: 25px; } }
+        .battle-actor.crouching { height: 48px; }
+        .battle-actor.dashing { filter: drop-shadow(0 0 12px #bda3ff); }
+        .battle-actor.attacking { animation: spirit-strike .35s ease-out; }
+        @keyframes spirit-strike { 50% { transform: translateX(34px) scale(1.15); } }
+        .attack-warning { position: absolute; z-index: 1; right: 7%; bottom: 29%; width: 42%; height: 12%; border: 2px solid #ff8290; border-radius: 50%; background: #ff536333; opacity: 0; }
+        .attack-warning.active { opacity: 1; animation: warning-pulse .35s infinite alternate; }
+        @keyframes warning-pulse { to { background: #ff536377; } }
+        .enemy-projectile { position: absolute; z-index: 4; display: grid; place-items: center; width: 19px; height: 19px; transform: translate(-50%, 50%); border: 1px solid #fff9; border-radius: 50%; background: radial-gradient(circle, #fff 0, #ffd782 25%, #ff6c8b 75%); box-shadow: 0 0 8px 3px #ff668dbb; font-size: 12px; pointer-events: none; will-change: left, bottom; }
+        .enemy-projectile.split-shot { border-radius: 35% 65% 55% 45%; background: radial-gradient(circle, #fff 0, #ffb85e 32%, #fa5e76 78%); box-shadow: 0 0 10px 4px #ff8c62bb; }
+        .enemy-projectile.triple-shot { width: 15px; height: 15px; background: radial-gradient(circle, #fff 0, #a8f0ff 35%, #587cff 82%); box-shadow: 0 0 8px 3px #73ccffbb; }
+        .enemy-projectile.burst-shot { background: radial-gradient(circle, #fff 0, #d5a3ff 32%, #7653ee 78%); box-shadow: 0 0 9px 3px #ad86ffbb; }
+        .enemy-projectile.split-child { width: 13px; height: 13px; background: radial-gradient(circle, #fff 0, #ffce76 35%, #ff6c8b 82%); box-shadow: 0 0 8px 3px #ff8199bb; }
+        .ghost-projectile { position: absolute; z-index: 5; display: grid; place-items: center; width: 34px; height: 34px; transform: translate(-50%, -50%); font-size: 26px; filter: drop-shadow(0 0 8px #fff); pointer-events: none; animation: ghost-projectile-flight .45s cubic-bezier(.2,.7,.35,1) forwards; }
+        .ghost-projectile.bullet { width: 14px; height: 14px; border: 1px solid #ffffffcc; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0, var(--shot-color, #bda3ff) 35%, color-mix(in srgb, var(--shot-color, #bda3ff) 65%, transparent) 100%); box-shadow: 0 0 10px 3px var(--shot-color, #bda3ff); font-size: 0; }
+        .enemy-projectile { color: transparent; }
+        .enemy-projectile::after { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 3px currentColor; content: ""; }
+        .ghost-projectile.special { border: 2px solid #fff4b8; border-radius: 42% 58% 54% 46%; background: radial-gradient(circle, #fff 0 12%, #ffd782 35%, #bda3ff 78%); }
+                 .ghost-projectile.special { width: 46px; height: 46px; font-size: 36px; filter: drop-shadow(0 0 14px #ffd782); }
+                   .ghost-projectile.special-orb { z-index: 6; width: 68px; height: 68px; transform: translate(-50%, 50%); border: 3px solid #fff4b8; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--shot-color, #bda3ff) 38%, #4a286e 100%); box-shadow: 0 0 22px 9px var(--shot-color, #bda3ff), 0 0 44px 14px #ffd78288; animation: special-orb-pulse .7s ease-in-out infinite alternate; }
+          .ghost-projectile.special-orb::before, .ghost-projectile.special-orb::after { position: absolute; inset: -12px; border: 3px solid #ffe9a8aa; border-radius: 50%; content: ""; animation: special-orb-ring 1.1s linear infinite; }
+          .ghost-projectile.special-orb::after { inset: -22px; border-color: #bda3ff99; animation-direction: reverse; animation-duration: 1.6s; }
+         @keyframes special-orb-pulse { to { scale: 1.15; filter: brightness(1.4); } }
+         @keyframes special-orb-ring { to { rotate: 360deg; scale: .82; opacity: .35; } }
+
+        .ghost-projectile.kindling { filter: drop-shadow(0 0 9px #bda3ff); }
+        .ghost-projectile.ember { filter: drop-shadow(0 0 9px #ff9a68); }
+        .ghost-projectile.tide { filter: drop-shadow(0 0 9px #7ee9ff); }
+        @keyframes ghost-projectile-flight { to { transform: translate(calc(-50% + var(--travel-x)), calc(-50% + var(--travel-y))) scale(.45); opacity: .15; } }
+        .ghost-impact { position: absolute; z-index: 6; pointer-events: none; font-size: 32px; animation: ghost-impact-pop .35s ease-out forwards; }
+        @keyframes ghost-impact-pop { from { opacity: 1; transform: translate(-50%, -50%) scale(.35); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.35); } }
+        .battle-hud { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .battle-hud .fighter-name { font-size: .82rem; }
+        .battle-hp { margin: 6px 0 0; }
+        .battle-controls { margin: 0 0 13px; color: var(--muted); font-size: .8rem; line-height: 1.6; }
+        .battle-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .hidden { display: none !important; }
+        .header-tools { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+        .options-wrap { position: relative; }
+        
+         .system-window { width: min(820px, 96vw); }
+         .system-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; border-bottom: 1px solid var(--line); }
+         .system-tabs .btn[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
+         .system-panel { max-height: min(52vh, 480px); overflow: auto; }
+         .system-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+         .system-stat, .roster-card, .battle-log-row { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #ffffff08; }
+         .system-stat span { display: block; color: var(--muted); font-size: .76rem; }
+         .system-stat strong { display: block; overflow-wrap: anywhere; margin-top: 4px; }
+         .system-toolbar, .roster-card, .battle-log-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+         .system-status { color: var(--muted); font-size: .82rem; }
+         .system-list { display: grid; gap: 9px; }
+         .roster-card small, .battle-log-row small { display: block; margin-top: 4px; color: var(--muted); }
+         .outcome-badge { border-radius: 999px; padding: 4px 8px; font-size: .7rem; font-weight: 800; text-transform: capitalize; }
+         .outcome-captured { background: #94f0ce22; color: var(--mint); }
+         .outcome-defeated { background: #bda3ff22; color: var(--purple); }
+         .outcome-recovered { background: #ffd78222; color: var(--gold); }
+
+        @media (max-width: 520px) { #options-dock { right: 12px; bottom: 12px; } }
+        @media (max-width: 520px) { .header-tools { gap: 6px; } .header-tools .chapter { max-width: 112px; } }
+        @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } .side { grid-template-columns: 1fr 1fr; } .scene { min-height: 260px; } }
+        @media (max-width: 520px) { .shell { padding: 18px 12px 30px; } header { align-items: flex-start; } .chapter { font-size: .65rem; text-align: right; } .side { grid-template-columns: 1fr; } .scene-wrap { padding: 10px; } .scene { min-height: 245px; } .starter-grid { grid-template-columns: 1fr; } .starter { min-height: 0; display: grid; grid-template-columns: 48px 1fr; column-gap: 12px; align-items: center; } .starter .emoji { grid-row: span 2; margin: 0; } .starter small { margin-top: 3px; } }
+        @media (max-width: 520px) { .overlay { padding: 10px; } .modal { padding: 18px; max-height: calc(100dvh - 20px); } .tutorial { grid-template-columns: 1fr; } }
+        @media (min-width: 781px) { #room-overlay .modal { width: min(1040px, 96vw); } }
+        @media (max-height: 560px) { .overlay { align-items: start; } .modal { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); } .battle-field { height: 220px; margin-top: 10px; } }
+
+        /* Game scenes fill the screen; HUD and controls float above the world. */
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        body { background: #171629; }
+        .shell { width: 100%; height: 100%; padding: 0; }
+        header { position: fixed; z-index: 5; top: 14px; left: 18px; right: 18px; margin: 0; pointer-events: none; }
+        header .brand, header .chapter { pointer-events: auto; }
+        .brand-mark { width: 40px; height: 40px; }
+        .subtitle { display: none; }
+        .layout { display: block; }
+        .layout > section.panel { position: static; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+        .layout > section.panel > .panel-heading { position: fixed; z-index: 5; top: 68px; left: 18px; padding: 8px 0; border: 0; }
+        .scene-wrap { padding: 0; }
+        .scene { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; border: 0; border-radius: 0; background-size: 7% 10%; }
+        .room-label { top: 120px; left: 20px; }
+        .controls { position: fixed; z-index: 5; left: 18px; bottom: 82px; padding: 0; text-shadow: 0 2px 5px #000; }
+        .actions#explore-actions { position: fixed; z-index: 5; bottom: 16px; left: 18px; padding: 0; }
+        .side { position: fixed; z-index: 6; top: 14px; right: 18px; width: min(280px, 36vw); gap: 10px; }
+        .spirit-card { padding: 12px; border-color: #ffffff26; background: #17162755; box-shadow: none; backdrop-filter: blur(5px); }
+        .spirit-card .panel-heading { padding: 0 0 8px !important; }
+        .side > .panel:last-child { padding: 8px 12px; background: #17162755; box-shadow: none; backdrop-filter: blur(5px); }
+        .world-note { padding: 4px 0; }
+        #game-toast, .room-toast, .battle-toast { border: 0; background: transparent; text-shadow: 0 2px 5px #000, 0 0 10px #000; }
+        .overlay { z-index: 20; padding: 0; overflow: hidden; background: #10101b; backdrop-filter: none; }
+        .modal { width: 100%; height: 100%; max-height: none; padding: 24px; overflow: auto; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        #intro-overlay { z-index: 40; padding: 20px; background: #10101bcc; backdrop-filter: blur(9px); }
+        body:has(#intro-overlay:not(.hidden)) header { z-index: 41; }
+        #intro-overlay .modal { width: min(740px, 100%); height: auto; max-height: calc(100dvh - 40px); padding: 25px; border: 1px solid #ffffff24; border-radius: 22px; background: #24223a; box-shadow: 0 25px 90px #0009; }
+        .selection-room { background: linear-gradient(#585574 0 46%, #987a69 46% 100%) !important; }
+        .selection-room .rug { left: 24%; top: 43%; width: 52%; height: 37%; background: #745277; }
+        .selection-room .bed { top: 16%; left: 7%; height: 26%; }
+        .selection-room .fireplace { bottom: 8%; left: 4%; }
+        .selection-room .shelf { right: 8%; top: 10%; }
+        .selection-room .door::after { position: absolute; right: 5px; top: 35%; width: 5px; height: 5px; border-radius: 50%; background: #f4d98c; content: ""; }
+        .starter-ghost { z-index: 4; width: 9%; height: 18%; min-width: 50px; min-height: 54px; padding: 0; border: 0; background: transparent; cursor: default; }
+                 .starter-ghost .character-art { width: 100%; height: 100%; }
+         .spirit-character .spirit-detail { position: absolute; z-index: 4; pointer-events: none; }
+          .spirit-character .mallow-toast { top: 22%; left: 65%; width: 25%; height: 20%; border: 2px solid #fff8e9; border-radius: 40%; background: linear-gradient(145deg, #fff8e8 0 48%, #c2a6f1 50% 100%); box-shadow: 0 0 9px #fff0b9; transform: rotate(18deg); }
+          .spirit-character .cinder-flame { top: 1%; left: 35%; width: 31%; height: 38%; border-radius: 55% 45% 50% 50%; background: linear-gradient(155deg, #fff2a6 0 18%, #ffb34f 40%, #f04b38 100%); clip-path: polygon(50% 0, 68% 35%, 100% 58%, 80% 100%, 20% 100%, 0 58%, 36% 42%); filter: drop-shadow(0 0 7px #ff744b); animation: spirit-hover 1.2s ease-in-out infinite alternate; }
+          .spirit-character .ripple-drop { top: 31%; width: 17%; height: 23%; border: 1px solid #e6fbff; border-radius: 65% 35% 60% 40%; background: linear-gradient(145deg, #eaffff, #53cbe8 70%); box-shadow: 0 0 8px #7ee9ff; }
+          .spirit-character .ripple-drop.drop-left { left: 5%; transform: rotate(-30deg); }
+          .spirit-character .ripple-drop.drop-right { right: 5%; transform: rotate(30deg); }
+         .starter-ghost-name { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); padding: 3px 7px; border: 1px solid #ffffff3d; border-radius: 999px; background: #201b35e8; color: #fff; font-size: clamp(10px, 1.5vw, 13px); font-weight: 800; white-space: nowrap; }
+        .starter-ghost.nearby { filter: drop-shadow(0 0 14px #ffd782); }
+        #world-action { white-space: nowrap; }
+        @media (max-width: 650px) { #intro-overlay { padding: 10px; } #intro-overlay .modal { padding: 18px; max-height: calc(100dvh - 20px); } }
+        .scene.selection-room .room-label { content: "STARTER ROOM"; }
+        .keyboard-active .touch-pad { display: none !important; }
+
+        /* Added rooms share the same walkable map but have their own furnishings and atmosphere. */
+        .side-door { position: absolute; z-index: 3; top: 40%; left: 0; width: 6%; height: 23%; border: 2px solid #d8b36e; border-left: 0; border-radius: 0 8px 8px 0; background: #704a3a; }
+        .scene.house-library { background-color: #65584c; background-image: linear-gradient(#fff1 1px, transparent 1px), linear-gradient(90deg, #fff1 1px, transparent 1px); }
+        .scene.house-living .side-door { display: block !important; }
+        .scene.house-library .bed, .scene.house-library .fireplace, .scene.house-library .plant { display: none; }
+        .scene.house-library .shelf { top: 9%; right: 7%; width: 27%; height: 23%; background: repeating-linear-gradient(90deg, #76503d 0 20%, #c79a5d 21% 25%, #674738 26% 46%); }
+        .scene.house-library .rug { left: 35%; top: 38%; width: 30%; height: 29%; background: #72533e; }
+        .scene.house-kitchen { background-color: #776d5e; background-image: linear-gradient(#ffffff0c 1px, transparent 1px), linear-gradient(90deg, #ffffff0c 1px, transparent 1px); }
+        .scene.house-kitchen .bed, .scene.house-kitchen .plant { display: none; }
+        .scene.house-kitchen .fireplace { bottom: 8%; left: 8%; width: 25%; height: 17%; background: #9c8063; }
+        .scene.house-kitchen .shelf { top: 10%; right: 7%; width: 31%; height: 17%; background: repeating-linear-gradient(90deg, #d3b58c 0 18%, #78634c 19% 22%, #b8966b 23% 42%); }
+        .scene.house-kitchen .rug { left: 36%; top: 40%; width: 29%; height: 25%; background: #77704c; }
+        .scene.house-garage { background-color: #585d60; background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); }
+        .scene.house-garage .bed, .scene.house-garage .plant { display: none; }
+        .scene.house-garage .fireplace { display: none; }
+        .scene.house-garage .shelf { top: 10%; right: 8%; width: 28%; height: 24%; border-radius: 3px; background: repeating-linear-gradient(90deg, #687074 0 18%, #343a3e 19% 23%, #858b8d 24% 42%); }
+        .scene.house-garage .rug { left: 30%; top: 39%; width: 39%; height: 26%; border-color: #aeb3b2; background: repeating-linear-gradient(0deg, #777e80 0 18%, #555c5e 19% 24%); }
+        .scene.house-basement { background-color: #45444d; background-image: linear-gradient(#ffffff0c 1px, transparent 1px), linear-gradient(90deg, #ffffff0c 1px, transparent 1px); }
+        .scene.house-basement .bed, .scene.house-basement .plant { display: none; }
+        .scene.house-basement .fireplace { bottom: 8%; left: 7%; background: #554747; }
+        .scene.house-basement .shelf { top: 11%; right: 8%; width: 24%; height: 21%; background: repeating-linear-gradient(90deg, #574e4d 0 18%, #302c32 19% 23%, #77675b 24% 42%); }
+        .scene.house-basement .rug { left: 36%; top: 40%; width: 28%; height: 24%; border-color: #92836f; background: #554d50; }
+
+        /* Distinct palettes and body markings for the house spirits. */
+        .spirit-character.slate { --spirit-color: #aeb8c0; --spirit-shadow: #596875; }
+        .spirit-character.vellum { --spirit-color: #f0d9a7; --spirit-shadow: #99744e; }
+        .spirit-character.thimble { --spirit-color: #dc829d; --spirit-shadow: #873f5d; }
+        .spirit-character.bramble { --spirit-color: #c84e57; --spirit-shadow: #702c38; }
+        .spirit-character.penny { --spirit-color: #d6a344; --spirit-shadow: #80542b; }
+        .spirit-character.marzipan { --spirit-color: #c99d68; --spirit-shadow: #78543e; }
+        .spirit-character.pepper { --spirit-color: #bf7254; --spirit-shadow: #663d38; }
+        .spirit-character.kettle { --spirit-color: #8b99a4; --spirit-shadow: #49545d; }
+        .spirit-character.sugar { --spirit-color: #e3c9a7; --spirit-shadow: #a27f68; }
+        .spirit-character.rivet { --spirit-color: #8b9d8d; --spirit-shadow: #455e50; }
+        .spirit-character.piston { --spirit-color: #b17a55; --spirit-shadow: #624634; }
+        .spirit-character.copper { --spirit-color: #b9784f; --spirit-shadow: #704331; }
+        .spirit-character.static { --spirit-color: #d4c958; --spirit-shadow: #77733c; }
+        .spirit-character.soot { --spirit-color: #77747b; --spirit-shadow: #35343d; }
+        .spirit-character.marrow { --spirit-color: #c8bda8; --spirit-shadow: #71665b; }
+        .spirit-character.candlewick { --spirit-color: #e0a967; --spirit-shadow: #87593d; }
+        .spirit-character.echo { --spirit-color: #8196a9; --spirit-shadow: #485363; }
+        .spirit-character.moth { --spirit-color: #d7c9b1; --spirit-shadow: #847a68; }
+        .spirit-character.slate .spirit-body { border-radius: 35% 35% 48% 48%; }
+        .spirit-character.vellum .spirit-body { border-radius: 12% 12% 42% 42%; }
+        .spirit-character.thimble .spirit-body { border-radius: 50% 50% 35% 35%; }
+        .spirit-character.bramble .spirit-body { clip-path: none; border-radius: 42% 42% 36% 36%; }
+        .spirit-character.penny .spirit-body { border-radius: 50%; }
+        .spirit-character.marzipan .spirit-body { border-radius: 42% 42% 25% 25%; }
+        .spirit-character.pepper .spirit-body { border-radius: 35% 35% 48% 48%; }
+        .spirit-character.kettle .spirit-body { border-radius: 32% 32% 20% 20%; }
+        .spirit-character.sugar .spirit-body { border-radius: 50% 50% 30% 30%; }
+        .spirit-character.rivet .spirit-body { border-radius: 42% 42% 20% 20%; }
+        .spirit-character.piston .spirit-body { border-radius: 22% 22% 45% 45%; }
+        .spirit-character.copper .spirit-body { border-radius: 48% 48% 20% 20%; }
+        .spirit-character.static .spirit-body { clip-path: none; border-radius: 44% 44% 36% 36%; }
+        .spirit-character.soot .spirit-body { border-radius: 48% 35% 50% 35%; }
+        .spirit-character.marrow .spirit-body { border-radius: 28% 28% 50% 50%; }
+        .spirit-character.candlewick .spirit-body { border-radius: 46% 46% 25% 25%; }
+        .spirit-character.echo .spirit-body { border-radius: 50% 30% 50% 30%; }
+        .spirit-character.moth .spirit-body { border-radius: 50% 50% 43% 43%; }
+        .spirit-character.slate .spirit-body::before, .spirit-character.vellum .spirit-body::before,
+        .spirit-character.thimble .spirit-body::before, .spirit-character.bramble .spirit-body::before,
+        .spirit-character.penny .spirit-body::before, .spirit-character.marzipan .spirit-body::before,
+        .spirit-character.pepper .spirit-body::before, .spirit-character.kettle .spirit-body::before,
+        .spirit-character.sugar .spirit-body::before, .spirit-character.rivet .spirit-body::before,
+        .spirit-character.piston .spirit-body::before, .spirit-character.copper .spirit-body::before,
+        .spirit-character.static .spirit-body::before, .spirit-character.soot .spirit-body::before,
+        .spirit-character.marrow .spirit-body::before, .spirit-character.candlewick .spirit-body::before,
+        .spirit-character.echo .spirit-body::before, .spirit-character.moth .spirit-body::before {
+            position: absolute; top: 24%; left: 28%; width: 44%; height: 22%; border: 2px solid #fff9;
+            border-radius: 50%; background: linear-gradient(135deg, #ffffff88, var(--spirit-shadow)); content: "";
+        }
+        .spirit-character.vellum .spirit-body::before { width: 38%; height: 45%; left: 31%; border-radius: 2px; transform: rotate(12deg); }
+        .spirit-character.thimble .spirit-body::before { width: 28%; height: 28%; left: 36%; border-radius: 50%; }
+        .spirit-character.bramble .spirit-body::before, .spirit-character.static .spirit-body::before { clip-path: polygon(50% 0, 61% 35%, 100% 50%, 61% 65%, 50% 100%, 39% 65%, 0 50%, 39% 35%); }
+        .spirit-character.penny .spirit-body::before { width: 34%; height: 34%; left: 33%; border-radius: 50%; }
+        .spirit-character.kettle .spirit-body::before, .spirit-character.piston .spirit-body::before { width: 54%; height: 12%; left: 23%; border-radius: 5px; }
+        .spirit-character.moth .spirit-body::before { width: 58%; height: 28%; left: 21%; border-radius: 75% 20%; transform: rotate(-25deg); }
+        .companion-toggle { margin-left: auto; padding: 5px 8px; border-radius: 8px; font-size: .68rem; white-space: nowrap; }
+        .spirit-card .panel-heading { flex-wrap: wrap; }
+        .spirit-card.collapsed #spirit-details, .spirit-card.collapsed #empty-spirit { display: none !important; }
+        .side.collapsed { width: min(200px, 45vw); }
+        .side.collapsed > .panel:not(.spirit-card) { display: none; }
+        .side.collapsed .spirit-card { padding: 9px; }
+        .side.collapsed .spirit-card .panel-heading { padding: 0 !important; }
+        @media (max-width: 650px) { .side.collapsed { width: min(190px, 48vw); } }
+        #room-overlay { z-index: 25; }
+        .room-overlay .modal { position: relative; }
+        #room-overlay .modal { position: relative; }
+        #room-overlay .modal > .chapter, #room-overlay .modal > h2, #room-overlay .modal > p { position: relative; z-index: 3; }
+        .room-view { position: absolute; inset: 0; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+        #room-overlay .actions { position: absolute; z-index: 4; bottom: 20px; left: 20px; }
+        #room-overlay .room-caption { top: 92px; }
+        .battle { position: relative; width: 100%; height: 100%; padding: 0; overflow: hidden; }
+        .battle > .chapter, .battle > h2 { position: absolute; z-index: 4; top: 18px; left: 20px; margin: 0; text-shadow: 0 2px 6px #000; }
+        .battle > h2 { top: 42px; }
+        .battle-field { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; }
+        .battle-world { transition: left .2s ease-out; }
+        .battle-actor { transition: left .16s ease-out, bottom .16s ease-out; }
+        .battle.vs-sequence .battle-actions, .battle.vs-sequence .battle-pad, .battle.vs-sequence .battle-controls { visibility: hidden; pointer-events: none; }
+        .battle-vs-intro { position: absolute; z-index: 9; inset: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(8px, 4vw, 48px); overflow: hidden; padding: 12vh clamp(18px, 8vw, 120px); background: radial-gradient(ellipse at center, #392959dd 0, #11101feF 75%); text-align: center; }
+        .battle-vs-intro.active { animation: vs-curtain 1.9s ease-in-out both; }
+        .vs-side { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .vs-side.right { animation: vs-enter-right .65s cubic-bezier(.2,.8,.2,1) both; }
+        .vs-side.left { animation: vs-enter-left .65s cubic-bezier(.2,.8,.2,1) both; }
+        .vs-character-pair { position: relative; display: flex; align-items: flex-end; justify-content: center; width: clamp(120px, 22vw, 230px); height: clamp(130px, 27vh, 230px); filter: drop-shadow(0 8px 12px #0009); }
+        .vs-character { display: block; width: 72%; height: 88%; }
+        .vs-character .character-art { width: 100%; height: 100%; }
+        .vs-character.companion { position: absolute; right: 0; bottom: 0; width: 42%; height: 52%; }
+        .vs-character.enemy { width: 88%; height: 100%; }
+        .vs-label { max-width: 34vw; color: #fff; font-size: clamp(.85rem, 2.2vw, 1.2rem); font-weight: 900; letter-spacing: .1em; text-shadow: 0 2px 8px #000; }
+        .vs-word { position: relative; z-index: 3; color: #ffe28a; font-size: clamp(3rem, 11vw, 8rem); font-weight: 1000; font-style: italic; line-height: 1; text-shadow: 0 0 10px #fff, 0 0 28px #ffd782, 5px 7px 0 #a13a77; animation: vs-word-pop .42s cubic-bezier(.2,1.6,.35,1) both; }
+        .vs-lightning { position: absolute; z-index: 1; top: -15%; width: 24%; height: 120%; background: linear-gradient(180deg, #fff 0, #8feaff 28%, #8b73ff 75%, transparent); filter: drop-shadow(0 0 20px #8feaff); clip-path: polygon(52% 0, 100% 0, 62% 39%, 86% 39%, 23% 100%, 42% 53%, 13% 53%); opacity: 0; }
+        .vs-lightning.one { left: 32%; }
+        .vs-lightning.two { right: 29%; transform: scaleX(-1); }
+        .battle-vs-intro.active .vs-lightning { animation: lightning-flash .5s .18s ease-out 2; }
+        .battle.vs-sequence .battle-field { animation: vs-shake .55s .18s ease-in-out 2; }
+        @keyframes vs-enter-left { from { opacity: 0; transform: translateX(-90px) scale(.7); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        @keyframes vs-enter-right { from { opacity: 0; transform: translateX(90px) scale(.7); } to { opacity: 1; transform: translateX(0) scale(1); } }
+        @keyframes vs-word-pop { from { opacity: 0; transform: scale(2.5) rotate(-12deg); } to { opacity: 1; transform: scale(1) rotate(-8deg); } }
+        @keyframes lightning-flash { 0%, 100% { opacity: 0; } 12%, 30% { opacity: 1; } 22%, 46% { opacity: .25; } }
+        @keyframes vs-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-7px, 3px); } 40% { transform: translate(7px, -3px); } 60% { transform: translate(-5px, -2px); } 80% { transform: translate(4px, 2px); } }
+        @keyframes vs-curtain { 0%, 76% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        .battle-hud { position: absolute; z-index: 5; top: 18px; right: 20px; width: min(380px, 45vw); padding: 12px; border: 1px solid #ffffff20; border-radius: 12px; background: #17162755; backdrop-filter: blur(5px); }
+        .battle-controls { position: absolute; z-index: 5; bottom: 76px; left: 20px; margin: 0; text-shadow: 0 2px 5px #000; }
+                 .battle-actions { position: absolute; z-index: 5; bottom: 18px; left: 20px; }
+         .battle-actions .btn { touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+         .battle-toast { right: auto; bottom: auto; top: 50%; left: 50%; width: min(620px, 80vw); transform: translate(-50%, -50%); }
+        .enemy-direction { position: fixed; }
+        @media (max-width: 650px) {
+            header { top: 10px; left: 12px; right: 12px; }
+            header .chapter { font-size: .6rem; }
+            .layout > section.panel > .panel-heading { top: 58px; left: 12px; }
+            .side { top: 10px; right: 12px; width: min(190px, 48vw); }
+            .side > .panel:last-child { display: none; }
+            .controls { bottom: 78px; left: 12px; font-size: .7rem; }
+            .actions#explore-actions, #room-overlay .actions { bottom: 12px; left: 12px; }
+            .btn { padding: 8px 10px; font-size: .78rem; }
+            .battle-hud { top: 90px; right: 12px; width: min(260px, 54vw); }
+            .battle-controls { bottom: 68px; left: 12px; font-size: .68rem; }
+            .battle-actions { right: 10px; bottom: 10px; left: 10px; gap: 5px; }
+            .battle > .chapter, .battle > h2 { left: 12px; }
+        }
+        /* Bedroom bonding interactions */
+        #room-overlay .modal { color: var(--ink); }
+        #room-overlay .room-view { background: linear-gradient(#555478 0 48%, #886b67 48%); }
+        #room-overlay .room-actor { user-select: none; }
+        .room-companion {
+            padding: 0; border: 0; background: transparent; cursor: pointer;
+            -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+        }
+        .room-companion:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; border-radius: 14px; }
+        .room-companion.happy { animation: room-happy .48s ease-in-out 2, ghost-float 1.8s ease-in-out infinite alternate; }
+        .room-companion.happy .spirit-mouth { width: 13%; height: 10%; left: 44%; border-bottom-width: 3px; }
+        @keyframes room-happy { 50% { transform: translateY(-14px) rotate(9deg) scale(1.12); filter: drop-shadow(0 0 14px #ffd782); } }
+        .room-mood {
+            position: absolute; z-index: 4; left: 67%; bottom: 49%; min-width: 76px;
+            padding: 7px 10px; border: 1px solid #ffffff38; border-radius: 14px 14px 14px 4px;
+            background: #24223aeb; color: var(--gold); font-size: .78rem; font-weight: 800;
+            text-align: center; box-shadow: 0 5px 18px #0005; animation: mood-pop .25s ease-out;
+        }
+        @keyframes mood-pop { from { opacity: 0; transform: translateY(6px) scale(.85); } }
+        .room-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .room-actions .btn { min-height: 46px; padding: 11px 16px; border-radius: 13px; }
+        #pet-button { border-color: #ffb5d1aa; background: linear-gradient(135deg, #ffb5d126, #ffffff0d); }
+        #snack-button { border-color: #ffd78288; background: linear-gradient(135deg, #ffd78225, #ffffff0d); }
+        #room-overlay .modal > p { max-width: 520px; }
+        .touch-pad { display: none; }
+        .touch-pad button {
+            min-width: 44px; min-height: 44px; padding: 8px; border: 1px solid #ffffff55;
+            border-radius: 13px; background: #171627cc; color: var(--ink); font-size: 1.15rem;
+            font-weight: 800; box-shadow: 0 4px 14px #0005; touch-action: none; user-select: none;
+        }
+        .touch-pad button:active { background: #8c76e9; color: #17142b; }
+        .explore-pad { position: fixed; z-index: 6; right: 14px; bottom: 72px; grid-template: 44px 44px / 44px 44px 44px; gap: 4px; }
+        .explore-pad [data-dir="up"] { grid-area: 1 / 2; }
+        .explore-pad [data-dir="left"] { grid-area: 2 / 1; }
+        .explore-pad [data-dir="down"] { grid-area: 2 / 2; }
+        .explore-pad [data-dir="right"] { grid-area: 2 / 3; }
+        .battle-pad { position: absolute; z-index: 6; right: 12px; bottom: 76px; grid-template: 44px 44px / 44px 44px 44px; gap: 4px; }
+        .battle-pad [data-battle-action="jump"] { grid-area: 1 / 2; }
+        .battle-pad [data-battle-key="a"] { grid-area: 2 / 1; }
+        .battle-pad [data-battle-action="crouch"] { grid-area: 2 / 2; }
+        .battle-pad [data-battle-key="d"] { grid-area: 2 / 3; }
+        .battle-pad [data-battle-action="dash"] { grid-area: 1 / 3; }
+        @media (max-width: 650px) {
+            .touch-pad { display: grid; }
+            .room-actions { gap: 7px; }
+            .room-actions .btn { flex: 1 1 auto; padding: 9px 10px; font-size: .75rem; }
+            .room-mood { left: 64%; bottom: 47%; }
+            .battle-controls { display: none; }
+            .battle-pad { bottom: 82px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+
+        /* Give the bedroom actors a real box for their CSS-drawn artwork. */
+        .room-actor {
+            display: grid;
+            place-items: center;
+            width: clamp(42px, 9%, 70px);
+            height: clamp(48px, 24%, 84px);
+            line-height: 1;
+        }
+        .room-player { z-index: 3; }
+        .room-companion { z-index: 4; }
+        .room-actor .character-art { width: 100%; height: 100%; }
+        .keyboard-active .touch-pad { display: none !important; }
+
+        /* On landscape phones, keep the play area compact and its ratio fixed. */
+        /* Keep the trainer upright in the top-down exploration scene. */
+        #player .person-art { animation: none; }
+        #player .person-arm { z-index: 4; top: 38%; height: 34%; transform-origin: 50% 10%; }
+        #player .person-leg { top: 71%; height: 25%; transform-origin: 50% 8%; }
+        #player.walking .person-arm.left { animation: explore-arm-left .24s ease-in-out infinite alternate; }
+        #player.walking .person-arm.right { animation: explore-arm-right .24s ease-in-out infinite alternate; }
+        #player.walking .person-leg.left { animation: explore-leg-left .24s ease-in-out infinite alternate; }
+        #player.walking .person-leg.right { animation: explore-leg-right .24s ease-in-out infinite alternate; }
+        #player.walking-left .person-arm.left, #player.walking-right .person-arm.left { animation-name: explore-arm-side-left; }
+        #player.walking-left .person-arm.right, #player.walking-right .person-arm.right { animation-name: explore-arm-side-right; }
+        #player.walking-left .person-leg.left, #player.walking-right .person-leg.left { animation-name: explore-leg-side-left; }
+        #player.walking-left .person-leg.right, #player.walking-right .person-leg.right { animation-name: explore-leg-side-right; }
+        @keyframes explore-arm-left { to { transform: rotate(16deg); } }
+        @keyframes explore-arm-right { to { transform: rotate(-16deg); } }
+        @keyframes explore-leg-left { to { transform: translateY(-3px) rotate(12deg); } }
+        @keyframes explore-leg-right { to { transform: translateY(-3px) rotate(-12deg); } }
+        @keyframes explore-arm-side-left { to { transform: translateY(3px) rotate(12deg); } }
+        @keyframes explore-arm-side-right { to { transform: translateY(-3px) rotate(-12deg); } }
+        @keyframes explore-leg-side-left { to { transform: translateX(3px) rotate(12deg); } }
+        @keyframes explore-leg-side-right { to { transform: translateX(-3px) rotate(-12deg); } }
+
+        /* In battle, limbs overlap their joints and swing from the shoulder/hip. */
+        #battle-player .person-art { overflow: visible; }
+        #battle-player .person-body { top: 37%; left: 33%; width: 45%; height: 40%; border: 1px solid #40563c; border-radius: 30% 32% 14% 14%; }
+        #battle-player .person-arm { top: 39%; width: 23%; height: 30%; border: 1px solid #70452f; border-radius: 9px 9px 8px 8px; transform-origin: 50% 10%; }
+        #battle-player .person-arm.left { z-index: 2; left: 23%; transform: rotate(20deg); }
+        #battle-player .person-arm.right { z-index: 4; right: 7%; transform: rotate(-18deg); }
+        #battle-player .person-leg { top: 69%; width: 24%; height: 25%; border: 1px solid #303249; transform-origin: 50% 8%; }
+        #battle-player .person-leg.left { left: 33%; }
+        #battle-player .person-leg.right { right: 16%; }
+        #battle-player.walking .person-arm.left { animation: battle-arm-left .24s ease-in-out infinite alternate; }
+        #battle-player.walking .person-arm.right { animation: battle-arm-right .24s ease-in-out infinite alternate; }
+        #battle-player.walking .person-leg.left { animation: battle-leg-left .24s ease-in-out infinite alternate; }
+        #battle-player.walking .person-leg.right { animation: battle-leg-right .24s ease-in-out infinite alternate; }
+        #battle-player.jumping .person-arm { top: 39%; }
+        #battle-player.jumping .person-arm.left { transform: rotate(42deg); }
+        #battle-player.jumping .person-arm.right { transform: rotate(-42deg); }
+        #battle-player.dashing .person-arm.left { animation: trainer-dash-arm .48s ease-out both; }
+        #battle-player.dashing .person-arm.right { animation: trainer-dash-arm .48s ease-out reverse both; }
+        #battle-player.dashing .person-leg.left { animation: trainer-dash-foot .48s ease-out both; }
+        #battle-player.dashing .person-leg.right { animation: trainer-dash-foot .48s ease-out reverse both; }
+        @keyframes battle-arm-left { from { transform: rotate(28deg); } to { transform: rotate(-22deg); } }
+        @keyframes battle-arm-right { from { transform: rotate(-30deg); } to { transform: rotate(18deg); } }
+        @keyframes battle-leg-left { from { transform: rotate(-24deg); } to { transform: rotate(30deg); } }
+        @keyframes battle-leg-right { from { transform: rotate(26deg); } to { transform: rotate(-28deg); } }
+
+        .title-overlay { z-index: 45; background: radial-gradient(ellipse at 50% 38%, #43315f 0, #19182c 70%); }
+        .title-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(680px, 100%); min-height: 100%; margin: auto; padding: 28px; text-align: center; }
+        .title-screen > .chapter { color: var(--mint); }
+        .title-screen h2 { margin: 6px 0 0; font-size: clamp(2.6rem, 8vw, 5rem); letter-spacing: -.06em; text-shadow: 0 5px 24px #bda3ff66; }
+        .title-characters { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 35px; width: min(320px, 70vw); height: clamp(145px, 28vh, 220px); margin: 12px 0 8px; }
+        .title-spirit, .title-player { width: 42%; height: 86%; filter: drop-shadow(0 7px 12px #0008); }
+        .title-spirit .character-art, .title-player .character-art { width: 100%; height: 100%; }
+        .title-prompt { margin: 6px 0 14px; color: var(--gold); font-weight: 800; animation: title-prompt-pulse 1.2s ease-in-out infinite alternate; }
+        @keyframes title-prompt-pulse { to { opacity: .55; } }
+        .title-menu { display: flex; flex-direction: column; width: min(260px, 100%); gap: 10px; }
+        .title-menu .btn { min-height: 46px; font-size: 1rem; }
+        .title-status { min-height: 1.4em; margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+        #save-dock { position: fixed; z-index: 16; right: 18px; bottom: 16px; }
+        #save-icon { width: 48px; height: 48px; padding: 0; border-radius: 50%; background: #24223aeb; box-shadow: 0 5px 18px #0008; font-size: 1.25rem; }
+        #save-overlay { z-index: 60; background: #10101bcc; backdrop-filter: blur(9px); }
+        #save-overlay .save-modal { width: min(440px, calc(100% - 32px)); height: auto; max-height: calc(100dvh - 32px); margin: auto; padding: 24px; border: 1px solid #ffffff24; border-radius: 20px; background: #24223a; box-shadow: 0 25px 90px #0009; }
+        .save-modal p { color: var(--muted); line-height: 1.5; }
+        .save-modal-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+        #save-status { min-height: 1.4em; margin: 14px 0 0; color: var(--mint); font-size: .85rem; }
+        @media (max-width: 520px) { #save-dock { right: 12px; bottom: 12px; } #save-overlay .save-modal { padding: 18px; } }
+
+        @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+            .scene {
+                inset: auto;
+                top: 50%;
+                left: 50%;
+                width: min(92vw, calc((100dvh - 155px) * 1.62));
+                height: auto;
+                aspect-ratio: 1.62;
+                transform: translate(-50%, -50%);
+                border: 2px solid #6c536c;
+                border-radius: 12px;
+            }
+            .controls { bottom: 66px; }
+            .actions#explore-actions { bottom: 10px; }
+            .explore-pad { right: 12px; bottom: 66px; }
+
+            #room-overlay .modal {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                padding: 8px 12px;
+            }
+            #room-overlay .modal > .chapter,
+            #room-overlay .modal > h2 { width: 100%; margin: 0; }
+            #room-overlay .modal > .chapter { font-size: .65rem; }
+            #room-overlay .modal > h2 { font-size: 1.1rem; }
+            #room-overlay .modal > p { display: none; }
+            #room-overlay .room-view {
+                position: relative;
+                inset: auto;
+                flex: 0 0 auto;
+                width: min(92vw, calc((100dvh - 145px) * 1.62));
+                height: auto;
+                aspect-ratio: 1.62;
+                border: 2px solid #75658c;
+                border-radius: 12px;
+            }
+            #room-overlay .actions {
+                position: relative;
+                inset: auto;
+                bottom: auto;
+                left: auto;
+                width: min(92vw, 520px);
+                justify-content: center;
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <header>
+            <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><h1>Hearthbound</h1><p class="subtitle">A spirit-keeper adventure</p></div></div>
+            <div class="header-tools"><div class="chapter">Chapter 1 · The old house</div></div>
+        </header>
+        <div class="layout">
+            <section class="panel" aria-label="House exploration">
+                <div class="panel-heading"><h2>Grandma's House</h2><span class="badge" id="mode-badge">SAFE PLACE</span></div>
+                <div class="scene-wrap"><div class="scene" id="scene" aria-label="Top-down view of a cozy house">
+                    <span class="room-label">LIVING ROOM</span><div class="rug"></div>
+                    <div class="object bed" aria-label="Bed"></div><div class="object shelf" aria-label="Keepsakes"></div><div class="object fireplace" aria-label="Fireplace"></div><div class="object plant" aria-label="Plant"></div><div class="object window" aria-label="Window"></div><div class="object side-door hidden" aria-label="Door to the next room"></div><div class="object door" aria-label="Door"></div>
+                    <div class="actor companion hidden" id="companion" aria-label="Your spirit companion"></div><div class="actor player hidden" id="player" aria-label="You"></div>
+                    <div id="game-toast" class="hidden" aria-live="polite"></div>
+                </div></div>
+                <div class="controls hidden"><span id="position-label">Read the instructions to begin</span></div>
+                <div class="touch-pad explore-pad" aria-label="Touch movement controls">
+                    <button type="button" data-dir="up" aria-label="Move up">▲</button><button type="button" data-dir="left" aria-label="Move left">◀</button><button type="button" data-dir="down" aria-label="Move down">▼</button><button type="button" data-dir="right" aria-label="Move right">▶</button>
+                </div>
+                <div class="actions" id="explore-actions"><button class="btn primary hidden" id="world-action" type="button">Interact (E)</button><button class="btn" id="room-button" disabled>Visit your room</button><button class="btn primary hidden" id="battle-button" disabled>Meet a wild spirit</button></div>
+            </section>
+            <aside class="side">
+                <section class="panel spirit-card" id="companion-card"><div class="panel-heading" style="padding:0 0 15px;border:0"><h2>Your companion</h2><span class="badge" id="dex-count">0 / 20 spirits</span><button class="btn companion-toggle" id="companion-toggle" type="button" aria-expanded="true">Minimize</button></div><div id="empty-spirit" class="world-note" style="padding:0">Choose your first spirit to begin your journey. Your companion will stay by your side.</div>
+                    <div id="spirit-details" class="hidden"><div class="spirit-top"><div class="spirit-avatar" id="spirit-avatar"></div><div><h2 id="spirit-name">Mallow</h2><div class="spirit-type" id="spirit-type">Kindling spirit · Lv. 1</div></div></div><div class="stat"><div class="stat-row"><span>Bond</span><span id="bond-label">0 / 100</span></div><div class="meter"><span id="bond-meter"></span></div></div><div class="stat"><div class="stat-row"><span>Health</span><span id="health-label">30 / 30</span></div><div class="meter hp"><span id="health-meter"></span></div></div></div>
+                </section>
+                <section class="panel"><div class="panel-heading"><h2>A wider world awaits</h2></div><div class="world-note"><strong>For now, explore the house.</strong> Forests, caves, rivers, oceans, mountains and skylands are part of the journey ahead. There are 20 spirit kinds to discover.</div></section>
+            </aside>
+        </div>
+    </main>
+     
+
+         <div class="overlay title-overlay" id="title-overlay"><section class="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading"><div class="chapter">A spirit-keeper adventure</div><h2 id="title-heading">Hearthbound</h2><div class="title-characters" aria-hidden="true"><div class="title-spirit" id="title-spirit"></div><div class="title-player" id="title-player"></div></div><p class="title-prompt" id="title-prompt">Press any key to begin</p><div class="title-menu hidden" id="title-menu"><button class="btn" id="continue-game-button" type="button">Continue</button><button class="btn primary" id="new-game-button" type="button">New Game</button><button class="btn" id="exit-game-button" type="button">Exit</button><p class="title-status" id="title-status" aria-live="polite"></p></div></section></div>
+
+    <div class="overlay hidden" id="intro-overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="intro-title"><div class="chapter">Before your adventure</div><h2 id="intro-title">Find the spirit who calls to you</h2><p>First, explore the starter room and approach one of the three spirits. Stand close and choose them. After that, walk to the door to enter the adventure.</p><div class="tutorial"><div><strong>Desktop</strong><span>Move with WASD or the arrow keys. Approach a starter, then press E or Enter to choose. After choosing, go to the door to enter the adventure.</span></div><div><strong>Phone</strong><span>Use the direction pad to move. Approach a starter and tap Choose; after choosing, go to the door and tap Enter adventure.</span></div></div><button class="btn primary" id="begin-game-button" type="button">Enter the starter room</button></section></div>
+    <div class="overlay hidden" id="room-overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="room-title"><div class="chapter">A quiet place to recharge</div><h2 id="room-title">Your room</h2><p>Spend a little time with your companion in the comfort of your own room.</p><div class="room-view" aria-label="Your cozy bedroom"><span class="room-caption">YOUR BEDROOM</span><div class="room-window" aria-hidden="true"></div><div class="room-bed" aria-hidden="true"></div><div class="room-rug" aria-hidden="true"></div><span class="room-lamp" aria-hidden="true"></span><div class="room-toast hidden" id="room-toast" aria-live="polite"></div><span class="room-actor room-player" id="room-player" aria-label="You"></span><button type="button" class="room-actor room-companion" id="room-companion" aria-label="Pet your spirit" title="Tap to pet your spirit"></button><span class="room-mood hidden" id="room-mood" aria-live="polite"></span></div><div class="actions room-actions" style="padding:0"><button class="btn" id="pet-button" disabled>Pet your spirit</button><button class="btn" id="snack-button" disabled>Give a treat</button><button class="btn primary" id="leave-room-button">Back to the house</button></div></section></div>
+         <div class="overlay hidden" id="battle-overlay"><section class="modal battle" role="dialog" aria-modal="true" aria-labelledby="battle-title"><div class="chapter">A rustle in the shadows</div><h2 id="battle-title">A wild spirit appears!</h2><div class="battle-field" id="battle-field" aria-label="Side-view real-time battle arena"><div class="battle-vs-intro hidden" id="battle-vs-intro" aria-hidden="true"><span class="vs-lightning one"></span><span class="vs-lightning two"></span><div class="vs-side left"><div class="vs-character-pair"><div class="vs-character" id="vs-player-art"></div><div class="vs-character companion" id="vs-companion-art"></div></div><div class="vs-label" id="vs-player-name">YOU + SPIRIT</div></div><div class="vs-word">VS</div><div class="vs-side right"><div class="vs-character-pair"><div class="vs-character enemy" id="vs-enemy-art"></div></div><div class="vs-label" id="vs-enemy-name">WILD SPIRIT</div></div></div><div class="battle-world" id="battle-world"><div class="attack-warning" id="attack-warning"></div><div class="enemy-projectile hidden" id="enemy-projectile" aria-hidden="true"></div><div class="battle-actor battle-player" id="battle-player" aria-label="Your character"></div><div class="battle-actor battle-companion" id="battle-companion" aria-label="Your spirit companion"></div><div class="battle-actor battle-enemy" id="enemy-art" aria-label="Wild spirit"></div></div><div class="enemy-direction" id="enemy-direction" aria-hidden="true"></div><p class="battle-toast" id="battle-message" aria-live="polite">Move, dodge, and command your companion to attack.</p></div><div class="battle-hud"><div><div class="fighter-name" id="ally-name">Mallow</div><div class="meter hp battle-hp"><span id="ally-battle-hp"></span></div></div><div><div class="fighter-name" id="enemy-name">Gloam Bat</div><div class="meter hp battle-hp"><span id="enemy-battle-hp"></span></div></div></div><div class="touch-pad battle-pad" aria-label="Touch battle movement controls"><button type="button" data-battle-action="jump" aria-label="Jump">⬆</button><button type="button" data-battle-key="a" aria-label="Move left">◀</button><button type="button" data-battle-action="crouch" aria-label="Crouch">▼</button><button type="button" data-battle-key="d" aria-label="Move right">▶</button><button type="button" data-battle-action="dash" aria-label="Dash">⚡</button></div><div class="battle-actions" id="battle-actions"><button class="btn primary" id="attack-button">Spirit attack</button><button class="btn" id="special-button" disabled>Special charging…</button><button class="btn" id="capture-button">Invite it to stay</button><button class="btn" id="leave-button">Leave battle</button></div><div class="battle-actions hidden" id="battle-end-actions"><button class="btn primary" id="return-button">Back to the house</button></div></section></div>
+    <div id="save-dock" class="hidden"><button class="btn" id="save-icon" type="button" aria-label="Open save game" title="Save game">⚙</button></div>
+    <div class="overlay hidden" id="save-overlay"><section class="modal save-modal" role="dialog" aria-modal="true" aria-labelledby="save-title"><div class="chapter">Your adventure</div><h2 id="save-title">Save game</h2><p>Save your progress on the game server, then choose Continue from the title screen next time.</p><div class="save-modal-actions"><button class="btn primary" id="save-progress-button" type="button">Save progress</button><button class="btn" id="close-save-button" type="button">Close</button></div><p id="save-status" aria-live="polite"></p></section></div>
+    <script src="script.js"></script>
+</body>
+</html>

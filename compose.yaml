@@ -1,0 +1,11 @@
+services:
+  hearthbound:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - game_saves:/var/www/html/game-saves
+    restart: unless-stopped
+
+volumes:
+  game_saves:
